@@ -98,7 +98,9 @@ html, body {
 var EVENT = {
   couple: "Rachit & Tanushka",
   address: "Mishtten Vilas, near Kolana Airport, Jhalawar, Semli Patpariya, Rajasthan 326001",
-  managerPhone: "919782770006"
+  managerPhone: "919782770006",
+  // Google Maps link for a specific page (0 = first page). Pages not listed use the address above.
+  pageMaps: { 0: "https://maps.app.goo.gl/18DxFrJgENUEYBXF8" }
 };
 
 // Bump this number whenever you replace the images, so phones fetch the new ones.
@@ -374,7 +376,8 @@ var menuBtn = document.getElementById("menuBtn");
 var menu = document.getElementById("menu");
 var menuOpen = false;
 
-(function buildMenu() {
+function buildMenu() {
+  menu.innerHTML = "";
   var addr = encodeURIComponent(EVENT.address);
   var phone = String(EVENT.managerPhone || "").replace(/\D/g, "");
   var items = [];
@@ -384,8 +387,9 @@ var menuOpen = false;
     items.push(["RSVP", "https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), true]);
     items.push(["Contact event manager", "https://wa.me/" + phone, true]);
   }
-  items.push(["Location", "https://www.google.com/maps/search/?api=1&query=" + addr, true]);
-  items.push(["Get directions", "https://www.google.com/maps/dir/?api=1&destination=" + addr, true]);
+  var own = EVENT.pageMaps && EVENT.pageMaps[cur];
+  items.push(["Location", own || ("https://www.google.com/maps/search/?api=1&query=" + addr), true]);
+  items.push(["Get directions", own || ("https://www.google.com/maps/dir/?api=1&destination=" + addr), true]);
 
   items.forEach(function (it) {
     var li = document.createElement("li");
@@ -398,9 +402,10 @@ var menuOpen = false;
     li.appendChild(a);
     menu.appendChild(li);
   });
-})();
+}
 
 function openMenu() {
+  buildMenu();
   menu.hidden = false; menuOpen = true;
   menuBtn.setAttribute("aria-expanded", "true");
   var first = menu.querySelector("a"); if (first) first.focus();
